@@ -25,7 +25,7 @@ var Blocks = (function () {
       while (stack.length > l.indent) stack.pop();
       var rails = stack.map(function (c) { return '<i class="rail cat-' + c + '"></i>'; }).join('');
       var cls = 'blk cat-' + l.cat + (open || mid ? ' open' : '') + (close ? ' close' : '') + (l.cat === 'comment' ? ' comment' : '');
-      if (open && !mid) stack.push(l.cat);
+      if (open || mid) stack.push(l.cat);
       return '<div class="line" data-line="' + l.id + '">' + rails + '<div class="' + cls + '"><span class="code">' + codeHTML(l.text, opts.fills) + '</span></div></div>';
     }).join('');
     el.innerHTML = '<div class="code-area">' + html + '</div>';
