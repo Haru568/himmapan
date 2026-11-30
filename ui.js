@@ -791,9 +791,19 @@
     PROG.boss[BS.boss.id].won = true; saveProg();
     var img = $('#boss-img'); if (img) img.classList.add('defeated');
     Sfx.win(); Fx.confetti(140);
-    setTimeout(function () {
+    var finish = function () {
       modal('<div class="win"><h2>ปราบ' + esc(BS.boss.name) + 'สำเร็จ!</h2><p>หิมพานต์ซิตี้ปลอดภัยแล้ว ขอบใจทุกคนที่ร่วมมือกัน</p><div class="big-num">' + PROG.boss[BS.boss.id].dmg + '</div><div class="muted">ความเสียหายของเจ้า (+XP)</div>' +
         '<div class="modal-actions"><button class="btn gold" data-close="world">กลับย่าน</button></div></div>', function () { renderWorld(BS.w.n); });
+    };
+    var celebrate = function (b) {
+      if (!window.Celebrate || !b || !b.ok || !Celebrate.leader(b)) return finish();
+      Celebrate.show(b, { bossName: BS.boss.name, bossImg: BS.boss.img, onClose: finish,
+        color: function (g) { var x = guildOf(g); return x && x.color; },
+        charOk: function (id) { return D.CHARACTERS.some(function (c) { return c.id === id; }); } });
+    };
+    setTimeout(function () {
+      if (!BS.online) return finish();
+      Api.get('board', { room: P.room, week: BS.boss.week }).then(function (b) { celebrate(b && b.ok ? b : BS.board); });
     }, 1200);
   }
 
